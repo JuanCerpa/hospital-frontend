@@ -1,0 +1,79 @@
+.medical-records-container {
+  background: var(--ion-color-light-bg);
+  min-height: 100vh;
+}
+
+.selection-card, .form-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.appointment-list {
+  ion-item {
+    --border-radius: 8px;
+    margin-bottom: 8px;
+    border-left: 4px solid var(--ion-color-hospital);
+    
+    &:hover {
+      --background: var(--ion-color-light-bg);
+    }
+  }
+}
+
+.form-section {
+  margin-bottom: 20px;
+  
+  .section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--ion-color-hospital-dark);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--ion-color-light-bg);
+  }
+}
+
+.vital-signs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.patient-info {
+  background: var(--ion-color-light-bg);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+  
+  h4 {
+    color: var(--ion-color-hospital-dark);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (min-width: 768px) {
+  .medical-records-layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 24px;
+    align-items: start;
+  }
+  
+  .selection-panel {
+    position: sticky;
+    top: 20px;
+  }
+  
+  .vital-signs-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

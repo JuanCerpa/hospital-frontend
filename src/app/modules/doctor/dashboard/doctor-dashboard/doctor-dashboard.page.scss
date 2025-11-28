@@ -1,0 +1,59 @@
+.profile-container {
+  background: var(--ion-color-light-bg);
+  min-height: 100vh;
+}
+
+.user-card {
+  background: linear-gradient(135deg, var(--ion-color-hospital) 0%, var(--ion-color-hospital-light) 100%);
+  color: white;
+  
+  ion-card-title, ion-card-subtitle {
+    color: white;
+  }
+}
+
+.schedule-day {
+  background: white;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border-left: 4px solid var(--ion-color-hospital);
+  
+  &.inactive {
+    opacity: 0.6;
+    border-left-color: var(--ion-color-light-bg);
+  }
+}
+
+.time-selectors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.current-schedule {
+  .day-schedule {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--ion-color-light-bg);
+    
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .profile-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  
+  .schedule-form {
+    grid-column: 1 / -1;
+  }
+}

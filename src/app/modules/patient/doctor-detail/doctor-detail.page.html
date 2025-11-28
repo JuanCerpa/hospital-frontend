@@ -1,0 +1,151 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/patient/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle del Doctor</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="doctor-detail-container">
+  <div class="desktop-container ion-padding">
+    
+    <!-- Información del Doctor -->
+    <div *ngIf="doctor && !loading" class="doctor-profile">
+      <ion-card>
+        <ion-card-content>
+          <div class="profile-header">
+            <ion-avatar class="profile-avatar">
+              <img *ngIf="doctor.user?.profileImage" [src]="doctor.user.profileImage" alt="Doctor Profile">
+              <div *ngIf="!doctor.user?.profileImage" class="avatar-placeholder large">
+                <ion-icon name="person" size="large"></ion-icon>
+              </div>
+            </ion-avatar>
+            <div class="profile-info">
+              <h1>Dr. {{ doctor.user?.firstName }} {{ doctor.user?.lastName }}</h1>
+              <p class="specialty">{{ doctor.specialty }}</p>
+              <div class="rating-badge">
+                <ion-icon name="star" color="warning"></ion-icon>
+                <span>{{ doctor.rating || 0 }} ⭐ ({{ doctor.totalReviews || 0 }} reseñas)</span>
+              </div>
+            </div>
+            <ion-button (click)="bookAppointment()" color="primary" class="book-btn">
+              <ion-icon name="calendar" slot="start"></ion-icon>
+              Agendar Cita
+            </ion-button>
+          </div>
+
+          <ion-grid class="profile-details">
+            <ion-row>
+              <ion-col size="12" size-md="6">
+                <h3>Información Profesional</h3>
+                <p><strong>Licencia:</strong> {{ doctor.licenseNumber }}</p>
+                <p><strong>Experiencia:</strong> {{ doctor.yearsExperience }} años</p>
+                <p><strong>Tarifa de consulta:</strong> ${{ doctor.consultationFee }}</p>
+              </ion-col>
+              <ion-col size="12" size-md="6">
+                <h3>Formación Académica</h3>
+                <p>{{ doctor.education }}</p>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Reseñas -->
+    <ion-card>
+      <ion-card-header>
+        <div class="reviews-header">
+          <div>
+            <ion-card-title>Reseñas de Pacientes</ion-card-title>
+            <ion-card-subtitle>Experiencias de otros pacientes</ion-card-subtitle>
+          </div>
+          <ion-button (click)="toggleReviewForm()" fill="outline" size="small">
+            <ion-icon name="create-outline" slot="start"></ion-icon>
+            Escribir Reseña
+          </ion-button>
+        </div>
+      </ion-card-header>
+
+      <ion-card-content>
+        <!-- Formulario de reseña -->
+        <div *ngIf="showReviewForm" class="review-form">
+          <h3>Tu opinión es importante</h3>
+          <div class="rating-selector">
+            <p>Calificación:</p>
+            <div class="stars-input">
+              <ion-icon *ngFor="let star of [1,2,3,4,5]" 
+                        [name]="star <= newReview.rating ? 'star' : 'star-outline'" 
+                        (click)="setRating(star)"
+                        color="warning" 
+                        size="large"></ion-icon>
+            </div>
+          </div>
+          
+          <ion-item class="comment-input">
+            <ion-label position="stacked">Comentario</ion-label>
+            <ion-textarea [(ngModel)]="newReview.comment" 
+                          placeholder="Comparte tu experiencia con este doctor..."
+                          rows="4"></ion-textarea>
+          </ion-item>
+
+          <div class="form-actions">
+            <ion-button (click)="toggleReviewForm()" fill="clear" color="medium">Cancelar</ion-button>
+            <ion-button (click)="submitReview()" [disabled]="submittingReview">
+              <ion-spinner *ngIf="submittingReview" name="crescent"></ion-spinner>
+              <span *ngIf="!submittingReview">Enviar Reseña</span>
+            </ion-button>
+          </div>
+        </div>
+
+        <!-- Estadísticas de reseñas -->
+        <div *ngIf="reviewStats && !showReviewForm" class="review-stats">
+          <div class="average-rating">
+            <h2>{{ reviewStats.averageRating || 0 }}</h2>
+            <div class="stars">
+              <ion-icon *ngFor="let star of [1,2,3,4,5]" 
+                        [name]="star <= (reviewStats.averageRating || 0) ? 'star' : 'star-outline'" 
+                        color="warning">
+              </ion-icon>
+            </div>
+            <p>{{ reviewStats.totalReviews || 0 }} reseñas</p>
+          </div>
+        </div>
+
+        <!-- Lista de reseñas -->
+        <div class="reviews-list">
+          <ion-item *ngFor="let review of reviews" class="review-item">
+            <ion-avatar slot="start">
+              <div class="avatar-placeholder">
+                <ion-icon name="person-circle"></ion-icon>
+              </div>
+            </ion-avatar>
+            <ion-label>
+              <h3>{{ review.patient?.firstName }} {{ review.patient?.lastName }}</h3>
+              <div class="review-rating">
+                <ion-icon *ngFor="let star of [1,2,3,4,5]" 
+                          [name]="star <= review.rating ? 'star' : 'star-outline'" 
+                          color="warning" size="small">
+                </ion-icon>
+                <span class="review-date">{{ formatDate(review.reviewDate) }}</span>
+              </div>
+              <p>{{ review.comment }}</p>
+            </ion-label>
+          </ion-item>
+
+          <div *ngIf="reviews.length === 0 && !loadingReviews" class="empty-state">
+            <ion-icon name="chatbubble-outline"></ion-icon>
+            <p>Este doctor aún no tiene reseñas</p>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-state">
+      <ion-spinner></ion-spinner>
+      <p>Cargando información del doctor...</p>
+    </div>
+  </div>
+</ion-content>

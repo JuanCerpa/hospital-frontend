@@ -1,0 +1,288 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/auth/login"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Registro de Usuario</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="register-container">
+  <div class="desktop-container ion-padding">
+    <div class="register-card">
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="person-add" slot="start"></ion-icon>
+            Crear Cuenta
+          </ion-card-title>
+          <ion-card-subtitle>Seleccione el tipo de cuenta que desea crear</ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+          <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+            
+            <!-- SELECTOR DE ROL -->
+            <ion-item>
+              <ion-label position="stacked">Tipo de Cuenta *</ion-label>
+              <ion-select formControlName="role" (ionChange)="onRoleChange()" placeholder="Seleccione el tipo de cuenta">
+                <ion-select-option value="PATIENT">👤 Paciente</ion-select-option>
+                <ion-select-option value="DOCTOR">👨‍⚕️ Doctor</ion-select-option>
+              </ion-select>
+            </ion-item>
+            <ion-text color="danger" *ngIf="registerForm.get('role')?.errors && registerForm.get('role')?.touched">
+              <small>Debe seleccionar un tipo de cuenta</small>
+            </ion-text>
+
+            <!-- CAMPO PARA SUBIR IMAGEN DE PERFIL (SOLO DOCTORES) -->
+            <div *ngIf="selectedRole === 'DOCTOR'" class="image-upload-section">
+              <ion-item>
+                <ion-label position="stacked">🖼️ Foto de Perfil</ion-label>
+                <div class="image-upload-container">
+                  <div class="image-preview" *ngIf="profileImagePreview">
+                    <img [src]="profileImagePreview" alt="Vista previa" class="preview-image">
+                    <ion-button fill="clear" color="danger" (click)="removeImage()" class="remove-btn">
+                      <ion-icon name="close-circle"></ion-icon>
+                    </ion-button>
+                  </div>
+                  
+                  <div class="upload-area" *ngIf="!profileImagePreview" (click)="triggerFileInput()">
+                    <ion-icon name="camera" size="large"></ion-icon>
+                    <p>Haz clic para subir una foto</p>
+                    <small>Formatos: JPG, PNG (Max: 5MB)</small>
+                  </div>
+                  
+                  <input 
+                    #fileInput
+                    type="file" 
+                    accept="image/*" 
+                    (change)="onFileSelected($event)"
+                    style="display: none"
+                  >
+                </div>
+              </ion-item>
+              <ion-text color="danger" *ngIf="imageError">
+                <small>{{ imageError }}</small>
+              </ion-text>
+            </div>
+
+            <!-- Información para Doctores -->
+            <div *ngIf="selectedRole === 'DOCTOR'" class="doctor-info-section">
+              <ion-card color="light">
+                <ion-card-header>
+                  <ion-card-title size="small">👨‍⚕️ Información Profesional</ion-card-title>
+                  <ion-card-subtitle>Complete su información como médico</ion-card-subtitle>
+                </ion-card-header>
+                <ion-card-content>
+                  <ion-item>
+                    <ion-label position="stacked">Especialidad Médica *</ion-label>
+                    <ion-select formControlName="specialty" placeholder="Seleccione su especialidad">
+                      <ion-select-option value="CARDIOLOGY">❤️ Cardiología</ion-select-option>
+                      <ion-select-option value="DERMATOLOGY">🔬 Dermatología</ion-select-option>
+                      <ion-select-option value="NEUROLOGY">🧠 Neurología</ion-select-option>
+                      <ion-select-option value="PEDIATRICS">👶 Pediatría</ion-select-option>
+                      <ion-select-option value="ORTHOPEDICS">🦴 Ortopedia</ion-select-option>
+                      <ion-select-option value="GYNECOLOGY">🌸 Ginecología</ion-select-option>
+                      <ion-select-option value="OPHTHALMOLOGY">👁️ Oftalmología</ion-select-option>
+                      <ion-select-option value="PSYCHIATRY">🧠 Psiquiatría</ion-select-option>
+                    </ion-select>
+                  </ion-item>
+                  <ion-text color="danger" *ngIf="registerForm.get('specialty')?.errors && registerForm.get('specialty')?.touched">
+                    <small>La especialidad es requerida</small>
+                  </ion-text>
+
+                  <ion-item>
+                    <ion-label position="stacked">Número de Licencia Médica *</ion-label>
+                    <ion-input formControlName="licenseNumber" type="text" placeholder="Ej: LIC-12345"></ion-input>
+                  </ion-item>
+                  <ion-text color="danger" *ngIf="registerForm.get('licenseNumber')?.errors && registerForm.get('licenseNumber')?.touched">
+                    <small>El número de licencia es requerido</small>
+                  </ion-text>
+
+                  <ion-grid>
+                    <ion-row>
+                      <ion-col size="6">
+                        <ion-item>
+                          <ion-label position="stacked">Años de Experiencia *</ion-label>
+                          <ion-input formControlName="yearsExperience" type="number" placeholder="5"></ion-input>
+                        </ion-item>
+                        <ion-text color="danger" *ngIf="registerForm.get('yearsExperience')?.errors && registerForm.get('yearsExperience')?.touched">
+                          <small>Los años de experiencia son requeridos</small>
+                        </ion-text>
+                      </ion-col>
+                      <ion-col size="6">
+                        <ion-item>
+                          <ion-label position="stacked">Tarifa de Consulta ($) *</ion-label>
+                          <ion-input formControlName="consultationFee" type="number" placeholder="50.00"></ion-input>
+                        </ion-item>
+                        <ion-text color="danger" *ngIf="registerForm.get('consultationFee')?.errors && registerForm.get('consultationFee')?.touched">
+                          <small>La tarifa de consulta es requerida</small>
+                        </ion-text>
+                      </ion-col>
+                    </ion-row>
+                  </ion-grid>
+
+                  <ion-item>
+                    <ion-label position="stacked">Formación Académica *</ion-label>
+                    <ion-textarea 
+                      formControlName="education" 
+                      placeholder="Ej: Médico Cirujano - Universidad Nacional, Especialidad en..."
+                      rows="3">
+                    </ion-textarea>
+                  </ion-item>
+                  <ion-text color="danger" *ngIf="registerForm.get('education')?.errors && registerForm.get('education')?.touched">
+                    <small>La formación académica es requerida</small>
+                  </ion-text>
+                </ion-card-content>
+              </ion-card>
+            </div>
+
+            <!-- Información Personal (común para ambos) -->
+            <div class="personal-info-section">
+              <h3>👤 Información Personal</h3>
+              
+              <!-- Nombre y Apellido -->
+              <ion-grid>
+                <ion-row>
+                  <ion-col size="6">
+                    <ion-item>
+                      <ion-label position="stacked">Nombre *</ion-label>
+                      <ion-input formControlName="firstName" type="text" placeholder="Ingrese su nombre"></ion-input>
+                    </ion-item>
+                    <ion-text color="danger" *ngIf="registerForm.get('firstName')?.errors && registerForm.get('firstName')?.touched">
+                      <small>El nombre es requerido</small>
+                    </ion-text>
+                  </ion-col>
+                  <ion-col size="6">
+                    <ion-item>
+                      <ion-label position="stacked">Apellido *</ion-label>
+                      <ion-input formControlName="lastName" type="text" placeholder="Ingrese su apellido"></ion-input>
+                    </ion-item>
+                    <ion-text color="danger" *ngIf="registerForm.get('lastName')?.errors && registerForm.get('lastName')?.touched">
+                      <small>El apellido es requerido</small>
+                    </ion-text>
+                  </ion-col>
+                </ion-row>
+              </ion-grid>
+
+              <!-- Email -->
+              <ion-item>
+                <ion-label position="stacked">📧 Email *</ion-label>
+                <ion-input formControlName="email" type="email" placeholder="ejemplo@correo.com"></ion-input>
+              </ion-item>
+              <ion-text color="danger" *ngIf="registerForm.get('email')?.errors && registerForm.get('email')?.touched">
+                <small *ngIf="registerForm.get('email')?.hasError('required')">El email es requerido</small>
+                <small *ngIf="registerForm.get('email')?.hasError('email')">Email inválido</small>
+              </ion-text>
+
+              <!-- Contraseñas -->
+              <ion-grid>
+                <ion-row>
+                  <ion-col size="6">
+                    <ion-item>
+                      <ion-label position="stacked">🔒 Contraseña *</ion-label>
+                      <ion-input [type]="passwordFieldType" formControlName="password" placeholder="Mínimo 6 caracteres"></ion-input>
+                      <ion-button fill="clear" slot="end" (click)="togglePasswordVisibility()">
+                        <ion-icon [name]="passwordFieldType === 'password' ? 'eye' : 'eye-off'"></ion-icon>
+                      </ion-button>
+                    </ion-item>
+                    <ion-text color="danger" *ngIf="registerForm.get('password')?.errors && registerForm.get('password')?.touched">
+                      <small>Mínimo 6 caracteres</small>
+                    </ion-text>
+                  </ion-col>
+                  <ion-col size="6">
+                    <ion-item>
+                      <ion-label position="stacked">🔒 Confirmar Contraseña *</ion-label>
+                      <ion-input [type]="passwordFieldType" formControlName="confirmPassword" placeholder="Repita la contraseña"></ion-input>
+                    </ion-item>
+                    <ion-text color="danger" *ngIf="registerForm.get('confirmPassword')?.errors && registerForm.get('confirmPassword')?.touched">
+                      <small *ngIf="registerForm.get('confirmPassword')?.hasError('required')">Confirme la contraseña</small>
+                      <small *ngIf="registerForm.get('confirmPassword')?.hasError('passwordMismatch')">Las contraseñas no coinciden</small>
+                    </ion-text>
+                  </ion-col>
+                </ion-row>
+              </ion-grid>
+
+              <!-- Teléfono y Fecha Nacimiento -->
+              <ion-grid>
+                <ion-row>
+                  <ion-col size="6">
+                    <ion-item>
+                      <ion-label position="stacked">📞 Teléfono *</ion-label>
+                      <ion-input formControlName="phone" type="tel" placeholder="+1 234 567 8900"></ion-input>
+                    </ion-item>
+                    <ion-text color="danger" *ngIf="registerForm.get('phone')?.errors && registerForm.get('phone')?.touched">
+                      <small>El teléfono es requerido</small>
+                    </ion-text>
+                  </ion-col>
+                  <ion-col size="6">
+                    <ion-item>
+                      <ion-label position="stacked">🎂 Fecha de Nacimiento *</ion-label>
+                      <ion-input formControlName="dateOfBirth" type="date"></ion-input>
+                    </ion-item>
+                    <ion-text color="danger" *ngIf="registerForm.get('dateOfBirth')?.errors && registerForm.get('dateOfBirth')?.touched">
+                      <small>La fecha es requerida</small>
+                    </ion-text>
+                  </ion-col>
+                </ion-row>
+              </ion-grid>
+
+              <!-- Género y Dirección -->
+              <ion-grid>
+                <ion-row>
+                  <ion-col size="6">
+                    <ion-item>
+                      <ion-label position="stacked">⚧️ Género *</ion-label>
+                      <ion-select formControlName="gender" placeholder="Seleccione">
+                        <ion-select-option value="MALE">👨 Masculino</ion-select-option>
+                        <ion-select-option value="FEMALE">👩 Femenino</ion-select-option>
+                        <ion-select-option value="OTHER">🧑 Otro</ion-select-option>
+                      </ion-select>
+                    </ion-item>
+                    <ion-text color="danger" *ngIf="registerForm.get('gender')?.errors && registerForm.get('gender')?.touched">
+                      <small>El género es requerido</small>
+                    </ion-text>
+                  </ion-col>
+                  <ion-col size="6">
+                    <ion-item>
+                      <ion-label position="stacked">🏠 Dirección *</ion-label>
+                      <ion-input formControlName="address" type="text" placeholder="Dirección completa"></ion-input>
+                    </ion-item>
+                    <ion-text color="danger" *ngIf="registerForm.get('address')?.errors && registerForm.get('address')?.touched">
+                      <small>La dirección es requerida</small>
+                    </ion-text>
+                  </ion-col>
+                </ion-row>
+              </ion-grid>
+            </div>
+
+            <!-- Mensajes -->
+            <ion-item *ngIf="message" lines="none">
+              <ion-text [color]="message.includes('éxito') ? 'success' : 'danger'">
+                <p>{{ message }}</p>
+              </ion-text>
+            </ion-item>
+
+            <!-- Botón Enviar -->
+            <ion-button 
+              type="submit" 
+              expand="block" 
+              [disabled]="registerForm.invalid || loading"
+              class="ion-margin-top"
+              color="primary">
+              <ion-spinner *ngIf="loading"></ion-spinner>
+              {{ loading ? 'Registrando...' : 'Crear Cuenta' }}
+            </ion-button>
+
+            <!-- Enlace a Login -->
+            <div class="auth-links ion-text-center ion-margin-top">
+              <p>¿Ya tienes una cuenta? 
+                <a (click)="goToLogin()" class="auth-link">Iniciar Sesión</a>
+              </p>
+            </div>
+          </form>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>

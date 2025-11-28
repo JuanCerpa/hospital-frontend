@@ -1,0 +1,174 @@
+/* Variables de colores hospitalarios */
+:root {
+  --ion-color-hospital: #1a73e8;
+  --ion-color-hospital-light: #4285f4;
+  --ion-color-hospital-dark: #0d47a1;
+  --ion-color-accent: #34a853;
+  --ion-color-warning: #fbbc05;
+  --ion-color-danger: #ea4335;
+  --ion-color-light-bg: #f8f9fa;
+  --ion-color-card: #ffffff;
+  --ion-color-text: #202124;
+  --ion-color-text-light: #5f6368;
+}
+
+/* Tema personalizado */
+ion-toolbar {
+  --background: var(--ion-color-hospital);
+  --color: white;
+  --border-color: transparent;
+}
+
+ion-title {
+  font-weight: 600;
+}
+
+ion-card {
+  --background: var(--ion-color-card);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  margin: 16px 0;
+}
+
+ion-card-header {
+  padding-bottom: 8px;
+}
+
+ion-card-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--ion-color-hospital-dark);
+}
+
+ion-card-subtitle {
+  color: var(--ion-color-text-light);
+  font-size: 0.9rem;
+}
+
+/* Botones personalizados */
+ion-button {
+  --border-radius: 8px;
+  font-weight: 500;
+}
+
+/* Listas elegantes */
+ion-list {
+  background: transparent;
+}
+
+ion-item {
+  --background: transparent;
+  --border-color: #e8eaed;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --min-height: 64px;
+}
+
+/* Badges personalizados */
+ion-badge {
+  --padding-start: 8px;
+  --padding-end: 8px;
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+/* Grid responsive */
+@media (min-width: 768px) {
+  .ion-padding {
+    --padding-start: 32px;
+    --padding-end: 32px;
+  }
+  
+  ion-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+}
+
+/* Loading spinner personalizado */
+ion-spinner {
+  --color: var(--ion-color-hospital);
+}
+
+/* Segment personalizado */
+ion-segment {
+  --background: var(--ion-color-light-bg);
+  border-radius: 8px;
+  padding: 4px;
+}
+
+ion-segment-button {
+  --background: transparent;
+  --background-checked: var(--ion-color-hospital);
+  --color: var(--ion-color-text-light);
+  --color-checked: white;
+  --border-radius: 6px;
+  min-height: 40px;
+}
+
+/* Inputs y formularios */
+ion-input, ion-textarea, ion-select {
+  --background: var(--ion-color-light-bg);
+  --padding-start: 12px;
+  --padding-end: 12px;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+/* Header con gradiente */
+.dashboard-header {
+  background: linear-gradient(135deg, var(--ion-color-hospital) 0%, var(--ion-color-hospital-light) 100%);
+  color: white;
+  padding: 20px;
+  border-radius: 0 0 20px 20px;
+  margin-bottom: 20px;
+}
+
+/* Tarjetas de estadísticas */
+.stat-card {
+  text-align: center;
+  transition: transform 0.2s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+  }
+  
+  ion-icon {
+    font-size: 2rem;
+    color: var(--ion-color-hospital);
+    margin-bottom: 8px;
+  }
+  
+  h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--ion-color-hospital-dark);
+    margin: 8px 0;
+  }
+  
+  ion-card-subtitle {
+    font-size: 0.9rem;
+    color: var(--ion-color-text-light);
+  }
+}
+
+/* Layout responsive */
+.desktop-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .responsive-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  
+  .full-width {
+    grid-column: 1 / -1;
+  }
+}

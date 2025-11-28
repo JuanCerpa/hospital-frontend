@@ -1,0 +1,140 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Atender Paciente</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancel()">Cancelar</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>{{ appointment.patient.user.firstName }} {{ appointment.patient.user.lastName }}</ion-card-title>
+      <ion-card-subtitle>Motivo: {{ appointment.reason }}</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item>
+        <ion-label position="stacked">Síntomas</ion-label>
+        <ion-textarea [(ngModel)]="symptoms" rows="3"></ion-textarea>
+      </ion-item>
+      <ion-item>
+        <ion-label position="stacked">Diagnóstico</ion-label>
+        <ion-textarea [(ngModel)]="diagnosis" rows="3" placeholder="Ingrese el diagnóstico"></ion-textarea>
+      </ion-item>
+      <ion-item>
+        <ion-label position="stacked">Tratamiento General</ion-label>
+        <ion-textarea [(ngModel)]="treatment" rows="3" placeholder="Descripción del tratamiento"></ion-textarea>
+      </ion-item>
+      <ion-item>
+        <ion-label position="stacked">Notas Adicionales</ion-label>
+        <ion-textarea [(ngModel)]="notes" rows="2"></ion-textarea>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Recetar Medicamentos</ion-card-title>
+      <ion-card-subtitle>Seleccione de su inventario</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <!-- Search Medicine -->
+      <ion-searchbar placeholder="Buscar en inventario..." (ionInput)="filterMedicines($event)"></ion-searchbar>
+      
+      <!-- Grid of Medicines (Cards) -->
+      <div class="medicine-grid-container">
+        <ion-grid>
+          <ion-row>
+            <ion-col size="6" size-md="4" *ngFor="let med of filteredMedicines">
+              <ion-card class="medicine-card-select" [class.selected]="isPrescribed(med)">
+                <div class="med-image">
+                  <img [src]="med.imageUrl || 'assets/icon/medicine-placeholder.png'" alt="med" />
+                </div>
+                <ion-card-header>
+                  <ion-card-subtitle>{{ med.genericName }}</ion-card-subtitle>
+                  <ion-card-title class="med-title">{{ med.name }}</ion-card-title>
+                </ion-card-header>
+                <ion-card-content>
+                  <p class="stock-label">Stock: {{ med.stock }}</p>
+                  
+                  <div class="quantity-controls" *ngIf="!isPrescribed(med)">
+                    <ion-button expand="block" size="small" (click)="addPrescription(med)" [disabled]="med.stock <= 0">
+                      <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+                      Agregar
+                    </ion-button>
+                  </div>
+
+                  <div class="quantity-controls" *ngIf="isPrescribed(med)">
+                    <ion-button fill="clear" size="small" color="danger" (click)="removePrescriptionByMedId(med.id)">
+                      <ion-icon name="trash-outline"></ion-icon>
+                    </ion-button>
+                    <span class="qty-badge">Agregado</span>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </div>
+
+      <!-- Prescribed Medicines Details -->
+      <h3 class="ion-margin-top" *ngIf="prescriptions.length > 0">Detalles de Receta</h3>
+      <ion-list *ngIf="prescriptions.length > 0">
+        <ion-card *ngFor="let p of prescriptions; let i = index" class="prescription-card">
+          <ion-card-header>
+            <ion-card-title class="prescription-title">
+              {{ p.medicine.name }}
+              <ion-button fill="clear" color="danger" size="small" (click)="removePrescription(i)">
+                <ion-icon name="trash-outline"></ion-icon>
+              </ion-button>
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-grid>
+              <ion-row>
+                <ion-col size="12">
+                   <div class="qty-selector">
+                      <ion-label>Cantidad a entregar:</ion-label>
+                      <ion-button size="small" (click)="decrementQty(p)">-</ion-button>
+                      <span class="qty-value">{{ p.quantityPrescribed }}</span>
+                      <ion-button size="small" (click)="incrementQty(p)">+</ion-button>
+                   </div>
+                </ion-col>
+                <ion-col size="6">
+                  <ion-item>
+                    <ion-label position="floating">Dosis</ion-label>
+                    <ion-input [(ngModel)]="p.dosage" placeholder="Ej: 500mg"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="6">
+                  <ion-item>
+                    <ion-label position="floating">Frecuencia</ion-label>
+                    <ion-input [(ngModel)]="p.frequency" placeholder="Ej: Cada 8 horas"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="6">
+                  <ion-item>
+                    <ion-label position="floating">Duración</ion-label>
+                    <ion-input [(ngModel)]="p.duration" placeholder="Ej: 7 días"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="12">
+                  <ion-item>
+                    <ion-label position="floating">Instrucciones</ion-label>
+                    <ion-textarea [(ngModel)]="p.instructions" placeholder="Ej: Tomar con alimentos"></ion-textarea>
+                  </ion-item>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-card-content>
+        </ion-card>
+      </ion-list>
+
+    </ion-card-content>
+  </ion-card>
+
+  <ion-button expand="block" class="ion-margin-top" (click)="saveConsultation()">
+    Finalizar Consulta
+  </ion-button>
+</ion-content>

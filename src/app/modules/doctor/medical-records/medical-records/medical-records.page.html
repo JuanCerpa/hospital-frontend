@@ -1,0 +1,215 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/doctor/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Historias Clínicas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Selección de Cita -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Seleccionar Cita</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item *ngFor="let appointment of appointments" 
+                 (click)="selectAppointment(appointment)"
+                 [button]="true">
+          <ion-label>
+            <h3>{{ appointment.patient.user.firstName }} {{ appointment.patient.user.lastName }}</h3>
+            <p>{{ formatDate(appointment.appointmentDate) }}</p>
+            <p>{{ appointment.reason }}</p>
+          </ion-label>
+          <ion-badge slot="end" [color]="appointment.status === 'COMPLETED' ? 'success' : 'warning'">
+            {{ appointment.status }}
+          </ion-badge>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Formulario de Historia Clínica -->
+  <ion-card *ngIf="selectedAppointment">
+    <ion-card-header>
+      <ion-card-title>
+        Historia Clínica - {{ selectedAppointment.patient.user.firstName }} {{ selectedAppointment.patient.user.lastName }}
+      </ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <form [formGroup]="medicalRecordForm" (ngSubmit)="onSubmitMedicalRecord()">
+        <!-- Síntomas -->
+        <ion-item>
+          <ion-label position="stacked">Síntomas</ion-label>
+          <ion-textarea 
+            formControlName="symptoms" 
+            placeholder="Dolor opresivo en pecho, dificultad para respirar, sudoración"
+            rows="3">
+          </ion-textarea>
+        </ion-item>
+
+        <!-- Diagnóstico -->
+        <ion-item>
+          <ion-label position="stacked">Diagnóstico</ion-label>
+          <ion-textarea 
+            formControlName="diagnosis" 
+            placeholder="Angina de pecho estable - Sospecha de enfermedad coronaria"
+            rows="3">
+          </ion-textarea>
+        </ion-item>
+
+        <!-- Tratamiento -->
+        <ion-item>
+          <ion-label position="stacked">Tratamiento</ion-label>
+          <ion-textarea 
+            formControlName="treatment" 
+            placeholder="Reposo relativo, nitroglicerina sublingual según necesidad, seguimiento cardiológico en 7 días"
+            rows="3">
+          </ion-textarea>
+        </ion-item>
+
+        <!-- Notas -->
+        <ion-item>
+          <ion-label position="stacked">Notas Adicionales</ion-label>
+          <ion-textarea 
+            formControlName="notes" 
+            placeholder="Paciente requiere cambios en estilo de vida: dieta baja en grasas, ejercicio moderado, control de factores de riesgo"
+            rows="3">
+          </ion-textarea>
+        </ion-item>
+
+        <!-- Signos Vitales -->
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Signos Vitales</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-grid>
+              <ion-row>
+                <ion-col size="6">
+                  <ion-item>
+                    <ion-label position="stacked">Presión Arterial</ion-label>
+                    <ion-input formControlName="bloodPressure" placeholder="140/90"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="6">
+                  <ion-item>
+                    <ion-label position="stacked">Frecuencia Cardíaca</ion-label>
+                    <ion-input formControlName="heartRate" type="number" placeholder="85"></ion-input>
+                  </ion-item>
+                </ion-col>
+              </ion-row>
+              <ion-row>
+                <ion-col size="6">
+                  <ion-item>
+                    <ion-label position="stacked">Temperatura</ion-label>
+                    <ion-input formControlName="temperature" type="number" placeholder="36.8"></ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col size="6">
+                  <ion-item>
+                    <ion-label position="stacked">Saturación O2</ion-label>
+                    <ion-input formControlName="oxygenSaturation" type="number" placeholder="98.0"></ion-input>
+                  </ion-item>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-card-content>
+        </ion-card>
+
+        <!-- Mensajes -->
+        <ion-item *ngIf="message" lines="none">
+          <ion-text [color]="message.includes('éxito') ? 'success' : 'danger'">
+            <p>{{ message }}</p>
+          </ion-text>
+        </ion-item>
+
+        <!-- Botones -->
+        <ion-button 
+          type="submit" 
+          expand="block" 
+          [disabled]="medicalRecordForm.invalid || loading"
+          class="ion-margin-top">
+          <ion-spinner *ngIf="loading"></ion-spinner>
+          {{ loading ? 'Guardando...' : 'Crear Historia Clínica' }}
+        </ion-button>
+
+        <ion-button 
+          type="button" 
+          expand="block" 
+          color="secondary"
+          (click)="togglePrescriptionForm()"
+          class="ion-margin-top">
+          {{ showPrescriptionForm ? 'Cancelar Prescripción' : 'Agregar Prescripción' }}
+        </ion-button>
+      </form>
+
+      <!-- Formulario de Prescripción -->
+      <form *ngIf="showPrescriptionForm" [formGroup]="prescriptionForm" (ngSubmit)="onSubmitPrescription()">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Agregar Prescripción</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-label position="stacked">Medicamento</ion-label>
+              <ion-select formControlName="medicineId" placeholder="Seleccione medicamento">
+                <ion-select-option *ngFor="let medicine of medicines" [value]="medicine.id">
+                  {{ medicine.name }}
+                </ion-select-option>
+              </ion-select>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Dosis</ion-label>
+              <ion-input formControlName="dosage" placeholder="500mg"></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Frecuencia</ion-label>
+              <ion-input formControlName="frequency" placeholder="Cada 8 horas"></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Duración</ion-label>
+              <ion-input formControlName="duration" placeholder="5 días"></ion-input>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Instrucciones</ion-label>
+              <ion-textarea 
+                formControlName="instructions" 
+                placeholder="Tomar después de alimentos. Suspender si aparece dolor abdominal o ictericia."
+                rows="2">
+              </ion-textarea>
+            </ion-item>
+
+            <ion-item>
+              <ion-label position="stacked">Cantidad Prescrita</ion-label>
+              <ion-input formControlName="quantityPrescribed" type="number" placeholder="15"></ion-input>
+            </ion-item>
+
+            <ion-button 
+              type="submit" 
+              expand="block" 
+              [disabled]="prescriptionForm.invalid || loading"
+              class="ion-margin-top">
+              <ion-spinner *ngIf="loading"></ion-spinner>
+              {{ loading ? 'Guardando...' : 'Agregar Prescripción' }}
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      </form>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Mensaje cuando no hay cita seleccionada -->
+  <ion-card *ngIf="!selectedAppointment && appointments.length > 0">
+    <ion-card-content>
+      <p class="ion-text-center">Seleccione una cita para crear la historia clínica</p>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

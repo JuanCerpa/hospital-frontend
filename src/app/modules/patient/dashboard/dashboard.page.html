@@ -1,0 +1,230 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>
+      <ion-icon name="heart" slot="start"></ion-icon>
+      Mi Panel de Paciente
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()" fill="clear">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dashboard-container">
+  <div class="desktop-container ion-padding">
+    
+    <ion-card class="welcome-card">
+      <ion-card-header>
+        <div class="welcome-header-content">
+          <ion-avatar class="profile-avatar" slot="start" *ngIf="currentUser?.profileImage; else defaultAvatar">
+            <img [src]="currentUser?.profileImage" alt="Perfil" (error)="currentUser!.profileImage = null">
+          </ion-avatar>
+          <ng-template #defaultAvatar>
+            <ion-icon name="person-circle" class="profile-icon"></ion-icon>
+          </ng-template>
+          <div>
+            <ion-card-title>
+              Bienvenido, {{ currentUser?.firstName }} {{ currentUser?.lastName }}
+            </ion-card-title>
+            <ion-card-subtitle>
+              <ion-icon name="mail-outline" slot="start"></ion-icon>
+              {{ currentUser?.email }}
+            </ion-card-subtitle>
+          </div>
+        </div>
+      </ion-card-header>
+    </ion-card>
+
+    <div class="stats-grid">
+      <div class="stat-card" (click)="navigateTo('appointments')">
+        <ion-icon name="calendar-number" class="stat-icon"></ion-icon>
+        <div class="stat-number">{{ upcomingAppointmentsCount }}</div>
+        <div class="stat-label">Próximas Citas</div>
+      </div>
+
+      <div class="stat-card" (click)="navigateTo('appointments')">
+        <ion-icon name="list" class="stat-icon"></ion-icon>
+        <div class="stat-number">{{ totalAppointmentsCount }}</div>
+        <div class="stat-label">Total Citas</div>
+      </div>
+
+      <div class="stat-card" (click)="navigateTo('medical-records')">
+        <ion-icon name="document-text" class="stat-icon"></ion-icon>
+        <div class="stat-number">{{ completedAppointmentsCount }}</div>
+        <div class="stat-label">Consultas Realizadas</div>
+      </div>
+
+      <div class="stat-card" (click)="navigateTo('book-appointment')">
+        <ion-icon name="add-circle" class="stat-icon"></ion-icon>
+        <div class="stat-number">+</div>
+        <div class="stat-label">Nueva Cita</div>
+      </div>
+    </div>
+
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="medical" slot="start"></ion-icon>
+          Doctores Disponibles
+        </ion-card-title>
+        <ion-card-subtitle>Encuentra el especialista que necesitas</ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-item>
+          <ion-label>Filtrar por especialidad:</ion-label>
+          <ion-select (ionChange)="filterDoctorsBySpecialty($event)" [value]="selectedSpecialty">
+            <ion-select-option value="ALL">Todas las especialidades</ion-select-option>
+            <ion-select-option *ngFor="let specialty of specialties" [value]="specialty">
+              {{ specialty }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <div class="doctors-grid">
+          <ion-card *ngFor="let doctor of filteredDoctors" class="doctor-card" 
+                    (click)="viewDoctorDetail(doctor)">
+            <ion-card-content>
+              <div class="doctor-header">
+                <ion-avatar class="doctor-avatar">
+                  <img *ngIf="doctor.user?.profileImage" [src]="doctor.user.profileImage" alt="Doctor Profile">
+                  <div *ngIf="!doctor.user?.profileImage" class="avatar-placeholder">
+                    <ion-icon name="person" size="large"></ion-icon>
+                  </div>
+                </ion-avatar>
+                <div class="doctor-info">
+                  <h3>Dr. {{ doctor.user?.firstName }} {{ doctor.user?.lastName }}</h3>
+                  <p class="specialty">{{ doctor.specialty }}</p>
+                  <div class="rating">
+                    <ion-icon name="star" color="warning"></ion-icon>
+                    <span>{{ doctor.rating || 0 }} ⭐ ({{ doctor.totalReviews || 0 }} reseñas)</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="doctor-details">
+                <p><strong>Experiencia:</strong> {{ doctor.yearsExperience || 0 }} años</p>
+                <p><strong>Educación:</strong> {{ (doctor.education || 'Información no disponible') | slice:0:50 }}...</p>
+                <p class="fee"><strong>Consulta:</strong> ${{ doctor.consultationFee || 0 }}</p>
+              </div>
+
+              <ion-button expand="block" color="primary" (click)="bookAppointment(doctor); $event.stopPropagation()">
+                <ion-icon name="calendar" slot="start"></ion-icon>
+                Agendar Cita
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+        </div>
+
+        <div *ngIf="filteredDoctors.length === 0 && !loadingDoctors" class="empty-state">
+          <ion-icon name="search-outline"></ion-icon>
+          <p>No se encontraron doctores con esa especialidad</p>
+        </div>
+
+        <div *ngIf="loadingDoctors" class="loading-state">
+          <ion-spinner></ion-spinner>
+          <p>Cargando doctores...</p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <div class="dashboard-content">
+      <div class="main-content">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>
+              <ion-icon name="time" slot="start"></ion-icon>
+              Próximas Citas
+            </ion-card-title>
+            <ion-card-subtitle>Sus próximas citas programadas</ion-card-subtitle>
+          </ion-card-header>
+
+          <ion-card-content>
+            <ion-list>
+              <ion-item 
+                *ngFor="let appointment of upcomingAppointments" 
+                class="appointment-item"
+                button
+                detail
+                (click)="navigateTo('appointments')">
+                <ion-avatar slot="start">
+                  <div class="avatar-placeholder">
+                    <ion-icon name="medical" size="large"></ion-icon>
+                  </div>
+                </ion-avatar>
+                <ion-label>
+                  <h3>Dr. {{ appointment.doctor.user.firstName }} {{ appointment.doctor.user.lastName }}</h3>
+                  <p>
+                    <ion-icon name="calendar-outline" slot="start"></ion-icon>
+                    {{ formatDate(appointment.appointmentDate) }}
+                  </p>
+                  <p>
+                    <ion-icon name="medical" slot="start"></ion-icon>
+                    {{ appointment.reason }}
+                  </p>
+                </ion-label>
+                <ion-badge [color]="getStatusColor(appointment.status)" slot="end">
+                  {{ appointment.status }}
+                </ion-badge>
+              </ion-item>
+
+              <div *ngIf="upcomingAppointments.length === 0 && !loading" class="empty-state">
+                <ion-icon name="calendar-outline"></ion-icon>
+                <p>No tiene citas programadas</p>
+                <ion-button (click)="navigateTo('book-appointment')" fill="clear">
+                  Agendar una cita
+                </ion-button>
+              </div>
+            </ion-list>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <div class="sidebar">
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Acciones Rápidas</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <div class="navigation-buttons">
+              <ion-button expand="block" (click)="navigateTo('book-appointment')" color="primary">
+                <ion-icon name="add-circle" slot="start"></ion-icon>
+                Nueva Cita
+              </ion-button>
+              
+              <ion-button expand="block" (click)="navigateTo('appointments')" color="secondary">
+                <ion-icon name="list" slot="start"></ion-icon>
+                Mis Citas
+              </ion-button>
+              
+              <ion-button expand="block" (click)="navigateTo('medical-records')" color="tertiary">
+                <ion-icon name="document-text" slot="start"></ion-icon>
+                Historial
+              </ion-button>
+
+              <ion-button expand="block" (click)="navigateTo('profile')" color="success">
+                <ion-icon name="person" slot="start"></ion-icon>
+                Mi Perfil
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+
+        <ion-card>
+          <ion-card-header>
+            <ion-card-title>Mi Salud</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <p><strong>Próxima cita:</strong> 
+              {{ upcomingAppointments.length > 0 ? formatDate(upcomingAppointments[0].appointmentDate) : 'No programada' }}
+            </p>
+            <p><strong>Citas pendientes:</strong> {{ upcomingAppointmentsCount }}</p>
+            <p><strong>Consultas realizadas:</strong> {{ completedAppointmentsCount }}</p>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+  </div>
+</ion-content>

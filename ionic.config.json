@@ -1,0 +1,7 @@
+{
+  "name": "hospital-frontend",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

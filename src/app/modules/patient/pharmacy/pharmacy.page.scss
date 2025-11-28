@@ -1,0 +1,56 @@
+.medicine-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s;
+  
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+}
+
+.image-container {
+  height: 150px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f4f4f4;
+  
+  img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: cover;
+  }
+}
+
+ion-card-title {
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: var(--ion-color-dark);
+}
+
+.price {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: var(--ion-color-primary);
+  margin: 10px 0;
+}
+
+.stock {
+  font-size: 0.9rem;
+  color: var(--ion-color-medium);
+  
+  &.low-stock {
+    color: var(--ion-color-danger);
+    font-weight: bold;
+  }
+}
+
+.generic-name {
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--ion-color-medium);
+}

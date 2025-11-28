@@ -1,0 +1,112 @@
+.appointments-container {
+  background: var(--ion-color-light-bg);
+  min-height: 100vh;
+}
+
+.filter-card {
+  background: white;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.appointment-card {
+  background: white;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  border-left: 4px solid var(--ion-color-hospital);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  .patient-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    
+    .patient-avatar {
+      width: 48px;
+      height: 48px;
+      background: var(--ion-color-light-bg);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      ion-icon {
+        font-size: 1.5rem;
+        color: var(--ion-color-hospital);
+      }
+    }
+    
+    .patient-info {
+      flex: 1;
+      
+      h3 {
+        margin: 0;
+        font-weight: 600;
+        color: var(--ion-color-text);
+      }
+      
+      p {
+        margin: 2px 0;
+        color: var(--ion-color-text-light);
+        font-size: 0.9rem;
+      }
+    }
+  }
+  
+  .appointment-details {
+    background: var(--ion-color-light-bg);
+    border-radius: 8px;
+    padding: 12px;
+    margin: 12px 0;
+    
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      
+      &:last-child {
+        margin-bottom: 0;
+      }
+      
+      .label {
+        color: var(--ion-color-text-light);
+        font-weight: 500;
+      }
+      
+      .value {
+        color: var(--ion-color-text);
+        font-weight: 400;
+      }
+    }
+  }
+}
+
+.status-filter {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  
+  ion-segment-button {
+    flex: 1;
+    min-width: 120px;
+  }
+}
+
+@media (min-width: 768px) {
+  .appointments-layout {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    gap: 24px;
+  }
+  
+  .appointments-list {
+    display: grid;
+    gap: 16px;
+  }
+}

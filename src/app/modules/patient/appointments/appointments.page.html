@@ -1,0 +1,116 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/patient/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mis Citas Médicas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="appointments-container">
+  <div class="desktop-container ion-padding">
+    
+    <!-- Filtro -->
+    <ion-card class="filter-card">
+      <ion-card-content>
+        <ion-item>
+          <ion-label>Filtrar por estado:</ion-label>
+          <ion-select [value]="selectedStatus" (ionChange)="onStatusChange($event)">
+            <ion-select-option *ngFor="let status of statuses" [value]="status.value">
+              {{ status.label }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Lista de Citas -->
+    <div class="appointments-list">
+      <ion-card *ngFor="let appointment of filteredAppointments" class="appointment-card">
+        <ion-card-header>
+          <ion-card-title>
+            Cita #{{ appointment.appointmentNumber }}
+          </ion-card-title>
+          <ion-card-subtitle>
+            <ion-badge [color]="getStatusColor(appointment.status)">
+              {{ appointment.status }}
+            </ion-badge>
+          </ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="appointment-content">
+            <div class="doctor-info">
+              <ion-avatar>
+                <img *ngIf="appointment.doctor.user?.profileImage" [src]="appointment.doctor.user.profileImage" alt="Doctor Profile">
+                <ion-icon *ngIf="!appointment.doctor.user?.profileImage" name="medical" size="large"></ion-icon>
+              </ion-avatar>
+              <div class="doctor-details">
+                <h3>Dr. {{ appointment.doctor.user.firstName }} {{ appointment.doctor.user.lastName }}</h3>
+                <p>{{ appointment.doctor.specialty }}</p>
+                <p>Experiencia: {{ appointment.doctor.yearsExperience }} años</p>
+              </div>
+            </div>
+
+            <div class="appointment-details">
+              <ion-grid>
+                <ion-row>
+                  <ion-col size="6">
+                    <p><strong>Fecha y Hora:</strong></p>
+                    <p>{{ formatDate(appointment.appointmentDate) }}</p>
+                  </ion-col>
+                  <ion-col size="6">
+                    <p><strong>Tipo:</strong></p>
+                    <p>{{ appointment.type }}</p>
+                  </ion-col>
+                </ion-row>
+                <ion-row>
+                  <ion-col size="12">
+                    <p><strong>Motivo:</strong></p>
+                    <p>{{ appointment.reason }}</p>
+                  </ion-col>
+                </ion-row>
+                <ion-row>
+                  <ion-col size="12">
+                    <p><strong>Síntomas:</strong></p>
+                    <p>{{ appointment.symptoms }}</p>
+                  </ion-col>
+                </ion-row>
+              </ion-grid>
+            </div>
+
+            <!-- Acciones -->
+            <div class="appointment-actions" *ngIf="appointment.status === 'SCHEDULED'">
+              <ion-button 
+                *ngIf="canCancel(appointment)"
+                (click)="cancelAppointment(appointment.id)" 
+                color="danger" 
+                size="small">
+                <ion-icon name="close-circle" slot="start"></ion-icon>
+                Cancelar Cita
+              </ion-button>
+              <ion-button *ngIf="!canCancel(appointment)" color="medium" size="small" disabled>
+                No se puede cancelar (menos de 24h)
+              </ion-button>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Estado vacío -->
+      <div *ngIf="filteredAppointments.length === 0 && !loading" class="empty-state">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <p>No hay citas {{ selectedStatus !== 'ALL' ? 'con este estado' : 'registradas' }}</p>
+        <ion-button *ngIf="selectedStatus === 'ALL'" routerLink="/patient/book-appointment" fill="clear">
+          Agendar primera cita
+        </ion-button>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="loading-state">
+        <ion-spinner></ion-spinner>
+        <p>Cargando citas...</p>
+      </div>
+    </div>
+  </div>
+</ion-content>

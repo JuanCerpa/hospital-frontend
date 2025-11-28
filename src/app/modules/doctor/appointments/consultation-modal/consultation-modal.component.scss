@@ -1,0 +1,84 @@
+.medicine-grid-container {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  margin-top: 10px;
+  background-color: #f9f9f9;
+}
+
+.medicine-card-select {
+  margin: 5px;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+
+  &.selected {
+    border-color: var(--ion-color-success);
+    background-color: rgba(var(--ion-color-success-rgb), 0.05);
+  }
+
+  .med-image {
+    height: 80px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fff;
+    img {
+      max-height: 100%;
+      max-width: 100%;
+      object-fit: contain;
+    }
+  }
+
+  ion-card-header {
+    padding: 8px;
+  }
+
+  .med-title {
+    font-size: 0.9rem;
+  }
+
+  ion-card-content {
+    padding: 8px;
+    text-align: center;
+  }
+
+  .stock-label {
+    font-size: 0.8rem;
+    color: var(--ion-color-medium);
+    margin-bottom: 5px;
+  }
+
+  .qty-badge {
+    color: var(--ion-color-success);
+    font-weight: bold;
+    font-size: 0.8rem;
+  }
+}
+
+.prescription-card {
+  margin-bottom: 10px;
+  border-left: 4px solid var(--ion-color-primary);
+}
+
+.prescription-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.1rem;
+}
+
+.qty-selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  
+  .qty-value {
+    font-size: 1.2rem;
+    font-weight: bold;
+    min-width: 30px;
+    text-align: center;
+  }
+}

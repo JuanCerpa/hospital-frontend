@@ -1,0 +1,111 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/patient/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mi Historial Médico</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="medical-records-container">
+  <div class="desktop-container ion-padding">
+    
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Historial de Consultas</ion-card-title>
+        <ion-card-subtitle>Registro completo de sus atenciones médicas</ion-card-subtitle>
+      </ion-card-header>
+    </ion-card>
+
+    <div class="medical-records-list">
+      <ion-card *ngFor="let record of medicalRecords" class="record-card">
+        <ion-card-header>
+          <ion-card-title>
+            Consulta - {{ formatDate(record.visitDate) }}
+          </ion-card-title>
+          <ion-card-subtitle>
+            Dr. {{ record.doctor.user.firstName }} {{ record.doctor.user.lastName }} - {{ record.doctor.specialty }}
+          </ion-card-subtitle>
+        </ion-card-header>
+
+        <ion-card-content>
+          <ion-grid>
+            <ion-row>
+              <ion-col size="12">
+                <h3>Síntomas Reportados</h3>
+                <p>{{ record.symptoms }}</p>
+              </ion-col>
+            </ion-row>
+            
+            <ion-row>
+              <ion-col size="12">
+                <h3>Diagnóstico</h3>
+                <p>{{ record.diagnosis }}</p>
+              </ion-col>
+            </ion-row>
+            
+            <ion-row>
+              <ion-col size="12">
+                <h3>Tratamiento</h3>
+                <p>{{ record.treatment }}</p>
+              </ion-col>
+            </ion-row>
+
+            <!-- Signos Vitales -->
+            <ion-row *ngIf="record.vitalSigns">
+              <ion-col size="12">
+                <h3>Signos Vitales</h3>
+                <ion-grid>
+                  <ion-row>
+                    <ion-col size="6" size-md="3">
+                      <p><strong>Presión:</strong> {{ record.vitalSigns.bloodPressure }}</p>
+                    </ion-col>
+                    <ion-col size="6" size-md="3">
+                      <p><strong>Frec. Cardíaca:</strong> {{ record.vitalSigns.heartRate }}</p>
+                    </ion-col>
+                    <ion-col size="6" size-md="3">
+                      <p><strong>Temperatura:</strong> {{ record.vitalSigns.temperature }}°C</p>
+                    </ion-col>
+                    <ion-col size="6" size-md="3">
+                      <p><strong>Sat. O2:</strong> {{ record.vitalSigns.oxygenSaturation }}%</p>
+                    </ion-col>
+                  </ion-row>
+                </ion-grid>
+              </ion-col>
+            </ion-row>
+
+            <!-- Prescripciones -->
+            <ion-row *ngIf="record.prescriptions && record.prescriptions.length > 0">
+              <ion-col size="12">
+                <h3>Medicamentos Recetados</h3>
+                <ion-list>
+                  <ion-item *ngFor="let prescription of record.prescriptions">
+                    <ion-label>
+                      <h3>{{ prescription.medicine.name }}</h3>
+                      <p><strong>Dosis:</strong> {{ prescription.dosage }}</p>
+                      <p><strong>Frecuencia:</strong> {{ prescription.frequency }}</p>
+                      <p><strong>Duración:</strong> {{ prescription.duration }}</p>
+                      <p><strong>Instrucciones:</strong> {{ prescription.instructions }}</p>
+                    </ion-label>
+                  </ion-item>
+                </ion-list>
+              </ion-col>
+            </ion-row>
+          </ion-grid>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Estado vacío -->
+      <div *ngIf="medicalRecords.length === 0 && !loading" class="empty-state">
+        <ion-icon name="document-text-outline"></ion-icon>
+        <p>No hay historial médico registrado</p>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading" class="loading-state">
+        <ion-spinner></ion-spinner>
+        <p>Cargando historial médico...</p>
+      </div>
+    </div>
+  </div>
+</ion-content>
